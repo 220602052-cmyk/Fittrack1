@@ -251,26 +251,26 @@ function reply(q0){
  KBF=KBF||KB.map(([k,a])=>[k.map(x=>x instanceof RegExp?x:fold(x)),a,k.some(x=>typeof x=='string'&&GEN.has(x))]);
  const pick=g=>{let best=null,bs=0;for(const[k,a,ge]of KBF){if(!!ge!==g)continue;const n=k.reduce((c,x)=>c+kscore(q,T,x),0);if(n>bs){bs=n;best=a}}return best};
  let a=pick(false);
- if(!a){const hit=EX.find(x=>q.includes(fold(x.n)));if(hit)return{t:`${hit.n}: ${hit.d} Hedef kas: ${hit.m}. Videosu için Hareketler sekmesindeki ▶ bağlantısını kullanabilirsin.`};a=pick(true)}
- if(a){const v=typeof a=='function'?a(S.p):a;return Array.isArray(v)?{t:v[0],art:v[1]}:{t:v}}
+ if(!a){const hit=EX.find(x=>q.includes(fold(x.n)));if(hit)return{k:1,t:`${hit.n}: ${hit.d} Hedef kas: ${hit.m}. Videosu için Hareketler sekmesindeki ▶ bağlantısını kullanabilirsin.`};a=pick(true)}
+ if(a){const v=typeof a=='function'?a(S.p):a;return Array.isArray(v)?{k:1,t:v[0],art:v[1]}:{k:1,t:v}}
  const h=findArt(T);if(h)return h;
  const ra=relArts(q0,2);if(ra.length)return{t:'Tam cevabı bulamadım ama şu makaleler işine yarayabilir. İstersen internette de arayabilirsin.',arts:ra,web:q0};
  return{t:'Bu konuda hazır bir bilgim yok. İstersen internette arayabilir ya da soruyu biraz farklı yazıp tekrar deneyebilirsin.',web:q0}}
-function chat(){if(CHP!=PR.cur)resetChat();return`<div class='row sp'><h1>Asistan 💬</h1><span class='row'><button class='g' style='padding:8px 10px' onclick='newChat()'>＋ Yeni</button><button class='g' style='padding:8px 10px' onclick='go("chist")'>🕘 Geçmiş</button></span></div><div class='mu'>Asistan tıbbi tavsiye vermez; sağlık sorunlarında doktoruna danış. · Sürüm ${VER}</div><div style='margin:10px 0'>${CH.map((m,i)=>`<div style='display:flex;justify-content:${m.b?'flex-start':'flex-end'};margin:6px 0'><div style='max-width:85%;padding:9px 12px;border-radius:14px;background:${m.b?'var(--card)':'var(--ac)'};color:${m.b?'var(--tx)':'var(--on)'};border:1px solid var(--bd)'><span ${i==CH.length-1?"id='lastb'":''}>${esc(m.t)||'…'}</span>${m.art>=0?`<div style='margin-top:8px'><button class='g' onclick='art=${m.art};go("art")'>📖 Makaleyi aç</button></div>`:''}${(m.arts||[]).map(i=>`<div style='margin-top:8px'><button class='g' onclick='art=${i};go("art")'>📖 ${esc(A[i].t)}</button></div>`).join('')}${m.web?`<div style='margin-top:8px'><a class='chip' style='text-decoration:none' href='https://www.google.com/search?q=${encodeURIComponent(m.web+" fitness")}' target='_blank' rel='noopener'>🔎 İnternette ara</a></div>`:''}${(m.src||[]).filter(x=>/^https:/.test(x.url)).map(x=>`<div style='margin-top:6px'><a class='chip' style='text-decoration:none' href='${esc(x.url)}' target='_blank' rel='noopener'>${esc(x.title||x.url)}</a></div>`).join('')}</div></div>`).join('')}</div><div class='row'><input id='ci' enterkeyhint='send' placeholder='Bir şey sor...' onkeydown='if(event.key=="Enter"||event.keyCode==13){event.preventDefault();ask(this.value)}'><button onclick='ask($("#ci").value)'>Gönder</button></div>`}
+function chat(){if(CHP!=PR.cur)resetChat();return`<div class='row sp'><h1>Asistan 💬</h1><span class='row'><button class='g' style='padding:8px 10px' onclick='newChat()'>＋ Yeni</button><button class='g' style='padding:8px 10px' onclick='go("chist")'>🕘 Geçmiş</button></span></div><div class='mu'>Asistan tıbbi tavsiye vermez; sağlık sorunlarında doktoruna danış. · 🌐 Bilmediğim konuları internette araştırırım · Sürüm ${VER}</div><div style='margin:10px 0'>${CH.map((m,i)=>`<div style='display:flex;justify-content:${m.b?'flex-start':'flex-end'};margin:6px 0'><div style='max-width:85%;padding:9px 12px;border-radius:14px;background:${m.b?'var(--card)':'var(--ac)'};color:${m.b?'var(--tx)':'var(--on)'};border:1px solid var(--bd)'><span style='white-space:pre-wrap' ${i==CH.length-1?"id='lastb'":''}>${esc(m.t)||'…'}</span>${m.art>=0?`<div style='margin-top:8px'><button class='g' onclick='art=${m.art};go("art")'>📖 Makaleyi aç</button></div>`:''}${m.k&&i>0?`<div style='margin-top:8px'><button class='g' style='padding:5px 10px' onclick='research(${i})'>🌐 İnternette araştır</button></div>`:''}${(m.arts||[]).map(j=>`<div style='margin-top:8px'><button class='g' onclick='art=${j};go("art")'>📖 ${esc(A[j].t)}</button></div>`).join('')}${m.web?`<div style='margin-top:8px'><a class='chip' style='text-decoration:none' href='https://www.google.com/search?q=${encodeURIComponent(m.web+" fitness")}' target='_blank' rel='noopener'>🔎 İnternette ara</a></div>`:''}${(m.src||[]).filter(x=>/^https:/.test(x.url)).map(x=>`<div style='margin-top:6px'><a class='chip' style='text-decoration:none' href='${esc(x.url)}' target='_blank' rel='noopener'>${esc(x.title||x.url)}</a></div>`).join('')}</div></div>`).join('')}</div><div class='row'><input id='ci' enterkeyhint='send' placeholder='Bir şey sor...' onkeydown='if(event.key=="Enter"||event.keyCode==13){event.preventDefault();ask(this.value)}'><button onclick='ask($("#ci").value)'>Gönder</button></div>`}
 let SMP,busy=false;
 async function getSample(){
  if(SMP)return SMP;if(SMP===null)return null;
  try{if(typeof claude=='undefined'||!claude.use)return null;
   const x=await Promise.race([claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),8000))]);if(x)SMP=x;return x||null}catch(e){return null}}
-async function aiAnswer(q,m){
+async function aiAnswer(q,m,force){
  const sm=await getSample();if(!sm)return false;
- const web=/guncel|yeni|arastir|bilimsel|kaynak|internet|haber|son calisma/.test(fold(q));
+ const fq=fold(q),web=!!force||!/benim|bana|programim|kilom|boyum|yasim|olculer|bugun|rozet|hedefim|serim|ilerlem|profil|sohbet/.test(fq)||/guncel|arastir|bilimsel|kaynak|internet|haber|son calisma/.test(fq);
  let useWeb=false;try{useWeb=web&&!!(await sm.limits()).webSearch}catch(e){}
  const p=S.p,ms=(S.meas||[]).slice(-6).map(x=>x.s+' '+x.v+' cm').join(', ');
  const ctx=useWeb?'':`Kullanıcı bilgileri: yaş ${p.a}, boy ${p.h} cm, kilo ${S.w[S.w.length-1].w} kg, hedef ${GOALS[p.goal]}, seviye ${LV[p.lv]}, haftada ${p.days} gün, ekipman ${p.eq}. Programı: ${S.prog.map(d=>d.name+': '+d.ex.map(e=>EX[e.id].n).join(', ')).join(' | ')}. Toplam ${S.logs.length} antrenman, bu hafta ${weekCount()}. ${ms?'Son ölçüler: '+ms+'.':''}\n`;
  const arts=useWeb?'':relArts(q).map(i=>A[i].t+': '+A[i].p.join(' ')).join('\n');
  const hist=CH.slice(-8,-2).map(x=>(x.b?'Asistan: ':'Kullanıcı: ')+x.t).join('\n');
- const prompt=`Sen FitTrack fitness uygulamasının Türkçe asistanısın. Yalnızca fitness, antrenman, beslenme, toparlanma ve sağlıklı yaşam sorularını yanıtla; konu dışıysa kibarca fitnessa yönlendir. Düz metin yaz (markdown, madde işareti, yıldız kullanma), en fazla 120 kelime, net ve uygulanabilir ol. Tıbbi teşhis koyma; ciddi belirti veya hastalık durumunda doktora yönlendir.\n${ctx}${arts?'Uygulama makaleleri:\n'+arts+'\n':''}${hist?'Önceki konuşma:\n'+hist+'\n':''}Kullanıcının sorusu: ${q}`;
+ const prompt=`Sen FitTrack fitness uygulamasının Türkçe asistanısın. Yalnızca fitness, antrenman, beslenme, toparlanma ve sağlıklı yaşam sorularını yanıtla; konu dışıysa kibarca fitnessa yönlendir. Düz metin yaz (markdown, madde işareti, yıldız kullanma), en fazla 120 kelime, net ve uygulanabilir ol. Tıbbi teşhis koyma; ciddi belirti veya hastalık durumunda doktora yönlendir.\n${useWeb?'Güvenilir kaynaklara (sağlık kuruluşları, bilimsel yayınlar) dayanarak yanıtla ve gerekirse web araması yap.\n':''}${ctx}${arts?'Uygulama makaleleri:\n'+arts+'\n':''}${hist?'Önceki konuşma:\n'+hist+'\n':''}Kullanıcının sorusu: ${q}`;
  try{
   const opts={cache:false,onText:({text})=>{m.t=text;const e=$('#lastb');if(e)e.textContent=text}};if(useWeb)opts.webSearch=true;
   const r=await sm(prompt,opts);m.t=r.text||m.t;if(r.sources)m.src=r.sources;return !!m.t
@@ -320,7 +320,7 @@ const TPL=[
 {n:'Dışarıda Yürüyüş ve Kuvvet',s:'Dışarı',d:'Park ve sokakta, ekipmansız. Haftada 2-3 gün.',days:[[['Tempolu Yürüyüş',1,'20 dk'],['Bank Step-up',3,'10-12'],['Park Bandı Şınavı',3,'8-12'],['Bank Dips',3,'8-10'],['Park Barı Ters Sıra',3,'8-10']],[['Hafif Koşu',1,'20 dk'],['Merdiven Çıkma',3,'4-6'],['Squat',3,'12-15'],['Plank',3,'30 sn']]]}];
 function tplView(){return`${tmsg?`<div class='mu' style='color:var(--ac);margin-bottom:6px'>${tmsg}</div>`:''}${TPL.map((t,i)=>`<div class='card'><b>${t.n}</b> <span class='chip'>${t.days.length} gün</span><div class='mu' style='margin:4px 0 8px'>${t.d}</div><div class='mu'>${t.days.map((d,k)=>'Gün '+(k+1)+': '+d.map(e=>e[0]).join(', ')).join('<br>')}</div><button class='g w' style='margin-top:10px' onclick='tplApply(${i})'>Programıma ekle</button></div>`).join('')}`}
 function tplApply(i){const t=TPL[i];t.days.forEach((d,k)=>S.prog.push({name:t.s+' '+String.fromCharCode(65+k),c:1,ex:d.map(([n,s,r])=>({id:EX.findIndex(x=>x.n==n),sets:s,reps:r})).filter(e=>e.id>=0)}));draft=null;tmsg=t.days.length+' antrenman günü eklendi. Program sekmesinde görebilirsin.';save();render()}
-const VER='22.12-v7';
+const VER='22.12-v8';
 window.addEventListener('error',e=>{try{const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#c0392b;color:#fff;padding:8px;border-radius:10px;font-size:12px';b.textContent='Hata: '+e.message;document.body.appendChild(b);setTimeout(()=>b.remove(),9000)}catch(x){}});
 const GREET='Merhaba! Fitness ile ilgili aklına takılan her şeyi sorabilirsin.';
 function resetChat(){CH=[{b:1,t:GREET}];CHID=null;CHP=PR.cur}
@@ -329,11 +329,31 @@ function newChat(){resetChat();render()}
 function openChat(id){const c=(S.chats||[]).find(x=>x.id==id);if(!c)return;CH=c.m;CHID=c.id;CHP=PR.cur;go('chat')}
 function delChat(id){S.chats=(S.chats||[]).filter(x=>x.id!=id);if(CHID==id)resetChat();save();render()}
 function chist(){const L=(S.chats||[]).slice().reverse();return`<h1>Sohbet geçmişi 🕘</h1>${L.length?L.map(c=>`<div class='card'><b>${esc(c.t)}</b><div class='mu'>${c.d} · ${Math.max(0,c.m.length-1)} mesaj</div><div class='mu'>${esc(((c.m.filter(x=>x.b).slice(-1)[0])||{t:''}).t.slice(0,80))}…</div><div class='row' style='margin-top:8px'><button onclick='openChat(${c.id})' style='flex:1'>Aç</button><button class='g' onclick='delChat(${c.id})'>Sil</button></div></div>`).join(''):"<div class='mu'>Henüz kayıtlı sohbet yok.</div>"}`}
+const QW=new Set(['nasil','neden','nedir','nelerdir','neler','mi','mu','icin','ile','bir','bu','ve','veya','ya','da','de','ne','kadar','hangi','kac','var','yok','olur','olmali','yapilir','yapmak','nasildir','midir','mudur','bana','benim','anlat','bilgi','ver','hakkinda','soyle']);
+async function wikiAnswer(q){
+ try{
+  const terms=q.toLocaleLowerCase('tr').split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!QW.has(fold(w))).join(' ').trim()||q;
+  const J=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('http');return await r.json()}finally{clearTimeout(t)}};
+  const B='https://tr.wikipedia.org/w/api.php?format=json&origin=*&';
+  const sr=await J(B+'action=query&list=search&srlimit=3&srsearch='+encodeURIComponent(terms));
+  const hits=(sr.query&&sr.query.search)||[];if(!hits.length)return null;
+  const ex=await J(B+'action=query&prop=extracts&exintro=1&explaintext=1&exchars=650&exlimit=3&pageids='+hits.map(h=>h.pageid).join('|'));
+  const w=fold(terms).split(/[^a-z0-9]+/).filter(t=>t.length>=4);
+  const pg=hits.map(h=>ex.query.pages[h.pageid]).filter(x=>x&&x.extract&&x.extract.length>60&&(!w.length||w.some(t=>fold(x.title+' '+x.extract).includes(t.slice(0,Math.max(4,t.length-2))))));
+  if(!pg.length)return null;
+  return{t:'🌐 İnternet araştırması (Vikipedi): '+pg[0].title+'\n'+pg[0].extract.trim()+'\n\nBu bilgi genel bilgidir, tıbbi tavsiye değildir.',src:pg.slice(0,2).map(x=>({url:'https://tr.wikipedia.org/?curid='+x.pageid,title:'Vikipedi: '+x.title}))}
+ }catch(e){return null}}
+async function research(i){
+ const q=CH[i-1]&&CH[i-1].t;if(!q||busy)return;busy=true;
+ const m={b:1,t:'🌐 Araştırılıyor…'};CH.push({t:'🌐 İnternette araştır: '+q},m);render();
+ let ok=false;try{m.t='';ok=await aiAnswer(q,m,true)}catch(e){}
+ if(!ok){m.t='🌐 Araştırılıyor…';const w=await wikiAnswer(q);Object.assign(m,w||{t:'İnternette uygun bir sonuç bulamadım ya da bağlantı kurulamadı.',web:q})}
+ busy=false;try{save()}catch(e){}if(tab=='chat')render();try{window.scrollTo(0,document.body.scrollHeight)}catch(e){}}
 async function ask(q){
  q=(q||'').trim();if(!q||busy)return;busy=true;
  if(CHP!=PR.cur)resetChat();CH.push({t:q});const m={b:1,t:''};CH.push(m);ensureChat(q);render();window.scrollTo(0,document.body.scrollHeight);
  let ok=false;try{ok=await aiAnswer(q,m)}catch(e){}
- if(!ok){try{Object.assign(m,reply(q))}catch(e){m.t='Bir hata oluştu: '+(e&&e.message||e)}}
+ if(!ok){try{const r=reply(q);if(r.k)Object.assign(m,r);else{m.t='🌐 İnternette araştırılıyor…';render();const w=await wikiAnswer(q);Object.assign(m,w?{t:w.t,src:w.src,arts:r.arts,art:r.art}:r)}}catch(e){m.t='Bir hata oluştu: '+(e&&e.message||e)}}
  busy=false;try{save()}catch(e){}if(tab=='chat')render();window.scrollTo(0,document.body.scrollHeight)}
 const spark=v=>{if(v.length<2)return'';const mn=Math.min(...v),mx=Math.max(...v)||1,r=mx-mn||1;return`<svg viewBox='0 0 100 30' width='100%' height='34' preserveAspectRatio='none'><polyline fill='none' stroke='var(--ac)' stroke-width='2' points='${v.map((y,i)=>(i*100/(v.length-1))+','+(26-(y-mn)/r*22)).join(' ')}'/></svg>`};
 function meas(){
