@@ -217,6 +217,12 @@ const KB=[
 [['programı değiş','programımı değiş','program değiş','programı yenile','programı güncelle','hareketi değiş'],'Programını değiştirmek için: Program sekmesinin altındaki Programı yenile yeni bir program üretir; Antrenman sekmesinde bir hareketin yanındaki ↻ ile tek hareketi değiştirebilirsin; Araçlar bölümünde hazır programlar ekleyebilir ya da kendi antrenmanını oluşturabilirsin. Hedef, gün sayısı veya ekipmanı değiştirmek için yeni bir profil oluştur.'],
 [['rozet','ölçü ekle','ölçü gir','zamanlayıcı','tabata','hazır program','yedekle','yedek al','hedef belirle'],'Rozetler ve haftalık özet İlerleme sekmesinde. Vücut ölçülerini yine İlerleme sekmesindeki Vücut ölçüleri bölümünden ekleyebilirsin. Aralıklı zamanlayıcı, hedef belirleme, hazır programlar, kendi antrenmanın ve yedekleme Program sekmesindeki Araçlar butonunda.'],
 [['program yaz','program hazırla','program öner','bana program','program oluştur'],'Profilini oluşturduğunda sana özel haftalık bir program otomatik hazırlanıyor; Program sekmesinde görebilirsin. Hazır programlar ve kendi antrenmanını oluşturma seçenekleri Program sekmesindeki Araçlar butonunda.'],
+[['fayda','yararı','yararları','neden spor','spor önemli','sağlığa etki','sağlığa fayda','spor yapmanın'],['Düzenli spor kalp ve damar sağlığını güçlendirir, tansiyon ve kan şekeri kontrolüne yardımcı olur, kas ve kemikleri güçlendirir, kilo kontrolünü kolaylaştırır; uykuyu ve ruh halini iyileştirebilir. Dünya Sağlık Örgütü yetişkinler için haftada 150-300 dakika orta tempolu aktivite ve haftada en az 2 gün kas güçlendirici çalışma önerir.',0]],
+[['spor nedir','fitness nedir','egzersiz nedir','vücut geliştirme','bodybuilding'],'Fitness; kuvvet, dayanıklılık, esneklik ve hareketlilik gibi fiziksel yeterlilikleri geliştirmeyi hedefleyen düzenli egzersiz ve sağlıklı yaşam alışkanlıklarının genel adıdır. Ağırlık antrenmanı, kardiyo, esneme ve beslenme düzeni bir arada ele alınır.'],
+[['egzersiz çeşit','spor türleri','spor çeşit','hangi spor','hangi egzersiz'],'Temel egzersiz türleri: kuvvet (ağırlık, vücut ağırlığı), kardiyo (yürüyüş, koşu, bisiklet, yüzme), esneklik ve mobilite (esneme, yoga) ve denge çalışmalarıdır. Hedefine göre bunları birleştir; en iyisi sevdiğin ve düzenli yapabildiğin türdür.'],
+[['alışkanlık','disiplin','düzenli olmak','yaşam tarzı'],['Alışkanlık için küçük başla: haftada 2-3 gün, 20-30 dakika. Antrenmanı takvimine yaz, kıyafetini hazırla, seri ve rozetlerini takip et. Mükemmel olmak yerine düzenli olmak kazandırır.',8]],
+[['mit','mitler','efsane','doğru mu'],['Yaygın yanlış inanışlar: bölgesel yağ yakmak mümkün değildir; gelişme için her seferinde ağrı şart değildir; ağırlık antrenmanı kadınları aşırı kaslı yapmaz; karbonhidratın saati değil günlük toplam kalori önemlidir.',14]],
+[['sakatlık önle','sakatlanma','sakatlanmamak','sakatlık riski','yaralanma önle'],['Sakatlıktan korunmak için: iyi ısın, yükü kademeli artır, tekniği ağırlığın önünde tut, yeterince dinlen ve keskin bir ağrı hissedersen dur.',3]],
 [['terl','terleme','terliyorum'],'Terleme vücut ısısını düzenleyen normal bir mekanizmadır; miktarı kişiden kişiye, ortam sıcaklığına ve antrenman yoğunluğuna göre değişir. Kaybettiğin sıvıyı su ile yerine koy. Çok fazla ve sebepsiz terleme ya da gece terlemesi varsa doktora danış.'],
 [['ne yapabilir','sen kimsin','kimsin','yardım','neler yapar','ne işe yarar'],'Ben FitTrack asistanıyım. Antrenman, beslenme, toparlanma ve hareket teknikleri hakkındaki sorularını yanıtlarım; programına, kayıtlarına ve ölçülerine bakarak da öneri verebilirim.'],
 [['teşekkür','sağ ol','sağol','eyvallah'],'Rica ederim! Başka bir sorun olursa yaz. 💪'],
@@ -232,23 +238,25 @@ function kscore(q,T,k){
  if(T.some(t=>t===k||(k.length>=4&&t.startsWith(k))))return 2;
  return k.length>=5&&q.includes(k)?1:0}
 function findArt(T){
- const w=T.filter(t=>t.length>=4&&!STOP.has(t));if(w.length<1)return null;
+ const w=T.filter(t=>t.length>=4&&!STOP.has(t));if(!w.length)return null;
+ const m=(f,t)=>f.includes(t.slice(0,Math.max(4,t.length-2)));
  let bs=0,bi=-1,bp='';
- A.forEach((a,i)=>a.p.forEach(x=>{if(x.startsWith('## '))return;const f=fold(x),n=w.filter(t=>f.includes(t.slice(0,Math.max(4,t.length-2)))).length;if(n>bs){bs=n;bi=i;bp=x}}));
+ A.forEach((a,i)=>{const ft=fold(a.t),ts=w.filter(t=>m(ft,t)).length;let pn=0,pp=a.p[0];a.p.forEach(x=>{if(x.startsWith('## '))return;const n=w.filter(t=>m(fold(x),t)).length;if(n>pn){pn=n;pp=x}});const sc=ts*3+pn;if(sc>bs){bs=sc;bi=i;bp=pp}});
  return bs>=2?{t:'Makalelerimizde şunu buldum: '+bp,art:bi}:null}
-function relArts(q){
+function relArts(q,mn=1){
  const T=fold(q).split(/[^a-z0-9]+/).filter(t=>t.length>=4&&!STOP.has(t));
- return A.map((a,i)=>{const f=fold(a.t+' '+a.p.join(' '));return[i,T.filter(t=>f.includes(t.slice(0,Math.max(4,t.length-2)))).length]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])}
+ return A.map((a,i)=>{const f=fold(a.t+' '+a.p.join(' '));return[i,T.filter(t=>f.includes(t.slice(0,Math.max(4,t.length-2)))).length]}).filter(x=>x[1]>=mn).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])}
 function reply(q0){
  const q=fold(q0),T=q.split(/[^a-z0-9]+/).filter(Boolean);
  KBF=KBF||KB.map(([k,a])=>[k.map(x=>x instanceof RegExp?x:fold(x)),a,k.some(x=>typeof x=='string'&&GEN.has(x))]);
  const pick=g=>{let best=null,bs=0;for(const[k,a,ge]of KBF){if(!!ge!==g)continue;const n=k.reduce((c,x)=>c+kscore(q,T,x),0);if(n>bs){bs=n;best=a}}return best};
  let a=pick(false);
  if(!a){const hit=EX.find(x=>q.includes(fold(x.n)));if(hit)return{t:`${hit.n}: ${hit.d} Hedef kas: ${hit.m}. Videosu için Hareketler sekmesindeki ▶ bağlantısını kullanabilirsin.`};a=pick(true)}
- if(a)return{t:typeof a=='function'?a(S.p):a};
+ if(a){const v=typeof a=='function'?a(S.p):a;return Array.isArray(v)?{t:v[0],art:v[1]}:{t:v}}
  const h=findArt(T);if(h)return h;
+ const ra=relArts(q0,2);if(ra.length)return{t:'Tam cevabı bulamadım ama şu makaleler işine yarayabilir. İstersen internette de arayabilirsin.',arts:ra,web:q0};
  return{t:'Bu konuda hazır bir bilgim yok. İstersen internette arayabilir ya da soruyu biraz farklı yazıp tekrar deneyebilirsin.',web:q0}}
-function chat(){if(CHP!=PR.cur)resetChat();return`<div class='row sp'><h1>Asistan 💬</h1><span class='row'><button class='g' style='padding:8px 10px' onclick='newChat()'>＋ Yeni</button><button class='g' style='padding:8px 10px' onclick='go("chist")'>🕘 Geçmiş</button></span></div><div class='mu'>Asistan tıbbi tavsiye vermez; sağlık sorunlarında doktoruna danış.</div><div style='margin:10px 0'>${CH.map((m,i)=>`<div style='display:flex;justify-content:${m.b?'flex-start':'flex-end'};margin:6px 0'><div style='max-width:85%;padding:9px 12px;border-radius:14px;background:${m.b?'var(--card)':'var(--ac)'};color:${m.b?'var(--tx)':'var(--on)'};border:1px solid var(--bd)'><span ${i==CH.length-1?"id='lastb'":''}>${esc(m.t)||'…'}</span>${m.art>=0?`<div style='margin-top:8px'><button class='g' onclick='art=${m.art};go("art")'>📖 Makaleyi aç</button></div>`:''}${m.web?`<div style='margin-top:8px'><a class='chip' style='text-decoration:none' href='https://www.google.com/search?q=${encodeURIComponent(m.web+" fitness")}' target='_blank' rel='noopener'>🔎 İnternette ara</a></div>`:''}${(m.src||[]).filter(x=>/^https:/.test(x.url)).map(x=>`<div style='margin-top:6px'><a class='chip' style='text-decoration:none' href='${esc(x.url)}' target='_blank' rel='noopener'>${esc(x.title||x.url)}</a></div>`).join('')}</div></div>`).join('')}</div><div class='row'><input id='ci' placeholder='Bir şey sor...' onkeydown='if(event.key=="Enter")ask(this.value)'><button onclick='ask($("#ci").value)'>Gönder</button></div>`}
+function chat(){if(CHP!=PR.cur)resetChat();return`<div class='row sp'><h1>Asistan 💬</h1><span class='row'><button class='g' style='padding:8px 10px' onclick='newChat()'>＋ Yeni</button><button class='g' style='padding:8px 10px' onclick='go("chist")'>🕘 Geçmiş</button></span></div><div class='mu'>Asistan tıbbi tavsiye vermez; sağlık sorunlarında doktoruna danış. · Sürüm ${VER}</div><div style='margin:10px 0'>${CH.map((m,i)=>`<div style='display:flex;justify-content:${m.b?'flex-start':'flex-end'};margin:6px 0'><div style='max-width:85%;padding:9px 12px;border-radius:14px;background:${m.b?'var(--card)':'var(--ac)'};color:${m.b?'var(--tx)':'var(--on)'};border:1px solid var(--bd)'><span ${i==CH.length-1?"id='lastb'":''}>${esc(m.t)||'…'}</span>${m.art>=0?`<div style='margin-top:8px'><button class='g' onclick='art=${m.art};go("art")'>📖 Makaleyi aç</button></div>`:''}${(m.arts||[]).map(i=>`<div style='margin-top:8px'><button class='g' onclick='art=${i};go("art")'>📖 ${esc(A[i].t)}</button></div>`).join('')}${m.web?`<div style='margin-top:8px'><a class='chip' style='text-decoration:none' href='https://www.google.com/search?q=${encodeURIComponent(m.web+" fitness")}' target='_blank' rel='noopener'>🔎 İnternette ara</a></div>`:''}${(m.src||[]).filter(x=>/^https:/.test(x.url)).map(x=>`<div style='margin-top:6px'><a class='chip' style='text-decoration:none' href='${esc(x.url)}' target='_blank' rel='noopener'>${esc(x.title||x.url)}</a></div>`).join('')}</div></div>`).join('')}</div><div class='row'><input id='ci' enterkeyhint='send' placeholder='Bir şey sor...' onkeydown='if(event.key=="Enter"||event.keyCode==13){event.preventDefault();ask(this.value)}'><button onclick='ask($("#ci").value)'>Gönder</button></div>`}
 let SMP,busy=false;
 async function getSample(){
  if(SMP)return SMP;if(SMP===null)return null;
@@ -312,6 +320,8 @@ const TPL=[
 {n:'Dışarıda Yürüyüş ve Kuvvet',s:'Dışarı',d:'Park ve sokakta, ekipmansız. Haftada 2-3 gün.',days:[[['Tempolu Yürüyüş',1,'20 dk'],['Bank Step-up',3,'10-12'],['Park Bandı Şınavı',3,'8-12'],['Bank Dips',3,'8-10'],['Park Barı Ters Sıra',3,'8-10']],[['Hafif Koşu',1,'20 dk'],['Merdiven Çıkma',3,'4-6'],['Squat',3,'12-15'],['Plank',3,'30 sn']]]}];
 function tplView(){return`${tmsg?`<div class='mu' style='color:var(--ac);margin-bottom:6px'>${tmsg}</div>`:''}${TPL.map((t,i)=>`<div class='card'><b>${t.n}</b> <span class='chip'>${t.days.length} gün</span><div class='mu' style='margin:4px 0 8px'>${t.d}</div><div class='mu'>${t.days.map((d,k)=>'Gün '+(k+1)+': '+d.map(e=>e[0]).join(', ')).join('<br>')}</div><button class='g w' style='margin-top:10px' onclick='tplApply(${i})'>Programıma ekle</button></div>`).join('')}`}
 function tplApply(i){const t=TPL[i];t.days.forEach((d,k)=>S.prog.push({name:t.s+' '+String.fromCharCode(65+k),c:1,ex:d.map(([n,s,r])=>({id:EX.findIndex(x=>x.n==n),sets:s,reps:r})).filter(e=>e.id>=0)}));draft=null;tmsg=t.days.length+' antrenman günü eklendi. Program sekmesinde görebilirsin.';save();render()}
+const VER='22.12-v7';
+window.addEventListener('error',e=>{try{const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#c0392b;color:#fff;padding:8px;border-radius:10px;font-size:12px';b.textContent='Hata: '+e.message;document.body.appendChild(b);setTimeout(()=>b.remove(),9000)}catch(x){}});
 const GREET='Merhaba! Fitness ile ilgili aklına takılan her şeyi sorabilirsin.';
 function resetChat(){CH=[{b:1,t:GREET}];CHID=null;CHP=PR.cur}
 function ensureChat(q){if(CHID)return;CHID=Date.now();S.chats=S.chats||[];S.chats.push({id:CHID,t:q.slice(0,40),d:TD(),m:CH});if(S.chats.length>30)S.chats.shift()}
@@ -323,8 +333,8 @@ async function ask(q){
  q=(q||'').trim();if(!q||busy)return;busy=true;
  if(CHP!=PR.cur)resetChat();CH.push({t:q});const m={b:1,t:''};CH.push(m);ensureChat(q);render();window.scrollTo(0,document.body.scrollHeight);
  let ok=false;try{ok=await aiAnswer(q,m)}catch(e){}
- if(!ok)Object.assign(m,reply(q));
- busy=false;save();if(tab=='chat')render();window.scrollTo(0,document.body.scrollHeight)}
+ if(!ok){try{Object.assign(m,reply(q))}catch(e){m.t='Bir hata oluştu: '+(e&&e.message||e)}}
+ busy=false;try{save()}catch(e){}if(tab=='chat')render();window.scrollTo(0,document.body.scrollHeight)}
 const spark=v=>{if(v.length<2)return'';const mn=Math.min(...v),mx=Math.max(...v)||1,r=mx-mn||1;return`<svg viewBox='0 0 100 30' width='100%' height='34' preserveAspectRatio='none'><polyline fill='none' stroke='var(--ac)' stroke-width='2' points='${v.map((y,i)=>(i*100/(v.length-1))+','+(26-(y-mn)/r*22)).join(' ')}'/></svg>`};
 function meas(){
  const M=S.meas||[],sites=[...new Set(M.map(x=>x.s))];
