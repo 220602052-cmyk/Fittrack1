@@ -391,14 +391,14 @@ function demoDraw(old){
  const R=DEMO.rows,mx=Math.max(1,R[0].c.total),upd=new Set(DEMO.last.map(x=>x[0])),dl=Object.fromEntries(DEMO.last);
  const row=(St,i)=>{const o=old&&old[St.p.n],ch=o==null||o==i?'':o>i?`<span style='color:${i<3?'#fff':'#06a77d'}'>▲${o-i}</span>`:`<span style='color:${i<3?'#ffd166':'#ef476f'}'>▼${i-o}</span>`,u=upd.has(St.p.n);return`<div class='row sp' style='padding:6px 8px;border-radius:10px;margin-bottom:4px;background:${i<3?'#0f9d77':u?'var(--ac2)':'var(--card)'};color:${i<3?'#fff':'inherit'};border:1px solid ${i<3?'#0f9d77':'var(--bd)'}'><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(St.p.n)} ${ch}</span><b>${Math.round(St.c.total)}${u?` <span style='opacity:.8;font-size:13px'>+${Math.round(dl[St.p.n])}</span>`:''}</b></div>`};
  const q=fold(DEMO.q||''),found=q?R.map((x,i)=>[x,i]).filter(x=>fold(x[0].p.n).includes(q)).slice(0,3):[];
- const ck=demoCheck(),all=ck.every(x=>x[1]);
+ 
  $('#ds').innerHTML=`<div class='card'><div class='grid'><div><div class='mu'>Güncelleme</div><b>${DEMO.ups}</b></div><div><div class='mu'>En yüksek</div><b>${Math.round(R[0].c.total)}</b></div></div></div>`;
- $('#dc').innerHTML=`<div class='card'><b>${all?'✅ Doğrulama başarılı':'❌ Doğrulama hatası'}</b>${ck.map(x=>`<div class='mu'>${x[1]?'✅':'❌'} ${x[0]} ${x[2]}</div>`).join('')}</div>`;
+ 
  $('#dl').innerHTML=(found.length?`<div class='mu'>Aranan:</div>${found.map(x=>row(x[0],x[1])).join('')}<div class='mu' style='margin:6px 0'>İlk 25:</div>`:'')+R.slice(0,25).map((x,i)=>row(x,i)).join('')}
 function demoView(){
  if(!DEMO.people)demoGen();
  setTimeout(()=>{if(tab=='demo')demoDraw()},0);
- return`<h1>📊 Canlı sıralama</h1><div class='pills' style='margin-top:8px'>${[[7,'7 gün'],[30,'30 gün'],[0,'Tümü']].map(([d,l])=>`<button class='${DEMO.per==d?'':'g'}' onclick='DEMO.per=${d};demoRecalc();demoSort();render()'>${l}</button>`).join('')}</div><div class='row' style='margin:8px 0'><button onclick='demoRefresh()' style='flex:1'>🔄 Canlı güncelle</button></div><div id='ds'></div><div id='dc'></div><input placeholder='Kişi ara...' value='${esc(DEMO.q).replace(/'/g,'')}' oninput='DEMO.q=this.value.slice(0,30);demoDraw()' style='margin:8px 0'><div id='dl'></div>`}
+ return`<h1>📊 Canlı sıralama</h1><div class='pills' style='margin-top:8px'>${[[7,'7 gün'],[30,'30 gün'],[0,'Tümü']].map(([d,l])=>`<button class='${DEMO.per==d?'':'g'}' onclick='DEMO.per=${d};demoRecalc();demoSort();render()'>${l}</button>`).join('')}</div><div class='row' style='margin:8px 0'><button onclick='demoRefresh()' style='flex:1'>🔄 Canlı güncelle</button></div><div id='ds'></div><input placeholder='Kişi ara...' value='${esc(DEMO.q).replace(/'/g,'')}' oninput='DEMO.q=this.value.slice(0,30);demoDraw()' style='margin:8px 0'><div id='dl'></div>`}
 const GREET='Merhaba! Fitness ile ilgili aklına takılan her şeyi sorabilirsin.';
 function resetChat(){CH=[{b:1,t:GREET}];CHID=null;CHP=PR.cur}
 function ensureChat(q){if(CHID)return;CHID=Date.now();S.chats=S.chats||[];S.chats.push({id:CHID,t:q.slice(0,40),d:TD(),m:CH});if(S.chats.length>30)S.chats.shift()}
